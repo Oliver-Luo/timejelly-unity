@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 686286754, guid: a2005d26a7dfb4db3952cf9ed3794675, type: 3}
+  m_Name: SpatialAdapterResourceData
+  m_EditorClassIdentifier: ByteDance.PICO.SpatialAdapter.Runtime.dll::ByteDance.PICO.SpatialAdapter.SpatialAdapterResourceData
+  SpatialEngineBundlePath: 
+  PrefabLookUps: []
+  TextureLookUps: []
+  MaterialLookUps:
+  - resource: {fileID: 2100000, guid: 4cd5cc96a3c5643acba23dc768511bc6, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/GhostAvatarCyan.mat.glb
+  - resource: {fileID: 2100000, guid: 24b13210573be41569dfdff47ab0b293, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/TimeBucket_11.mat.glb
+  - resource: {fileID: 2100000, guid: b77b75e3930584b40b73fda427efa6d8, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/PropDomino.mat.glb
+  - resource: {fileID: 2100000, guid: caa156389310a4edbaf38b9dde4fca82, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/TimeBucket_08.mat.glb
+  - resource: {fileID: 2100000, guid: 1e55dcaecfc484ef882565c5db3e0f39, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/TimeBucket_10.mat.glb
+  - resource: {fileID: 2100000, guid: 17017b5705c7b49fb9aca3e4e2c480b6, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/PropWalnut.mat.glb
+  - resource: {fileID: 2100000, guid: 430d5462531ef444c89ff8a513fab956, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/ContactShadow.mat.glb
+  - resource: {fileID: 2100000, guid: 43fee2c10b6df41569f380efedcb6d92, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/TimeBucket_09.mat.glb
+  - resource: {fileID: 2100000, guid: 7962061724db4475eac24244a3557e68, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/SolvedMint.mat.glb
+  - resource: {fileID: 2100000, guid: bf9b5081b8eaa4491b84863f2ac16f6f, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/TimeBucket_05.mat.glb
+  - resource: {fileID: 2100000, guid: 9fecf6e2429f946baa7624310d4f4322, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/ButtonBorder.mat.glb
+  - resource: {fileID: 2100000, guid: 2d68f9e0bb2bb4e09bd7fe65cc61d5e6, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/ChapterBackdropAtlas.mat.glb
+  - resource: {fileID: 2100000, guid: 1bbe3da182b2c417fa9f51e008a559cd, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/TimeBucket_04.mat.glb
+  - resource: {fileID: 2100000, guid: 71386a07cf02347af960e094fcb5c44c, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/GhostWorldline.mat.glb
+  - resource: {fileID: 2100000, guid: 81d2b5c13dc514b149a5b79af35deedf, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/ChapterAtlas.mat.glb
+  - resource: {fileID: 2100000, guid: 3e92aa50466eb4f389198224a65829aa, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/TimeBucket_14.mat.glb
+  - resource: {fileID: 2100000, guid: c47d4fa12e27d43808c2430010df97fb, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/TimeBucket_12.mat.glb
+  - resource: {fileID: 2100000, guid: f6355469462dd46ed9a9b6e1bfcf6fa4, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/JellyEdgeRib.mat.glb
+  - resource: {fileID: 2100000, guid: dcf6ef7359c9e4be48473b3d8b824c92, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/JellyShell_1.mat.glb
+  - resource: {fileID: 2100000, guid: 809bc551373364d769a946dd6ff03681, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/ChapterObsidianGold.mat.glb
+  - resource: {fileID: 2100000, guid: 989d816a038e440f98335f7d2592d303, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/TimeBucket_02.mat.glb
+  - resource: {fileID: 2100000, guid: c6d8933e00bf94a6fb8ada0fe69a6f8a, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/TimeBucket_07.mat.glb
+  - resource: {fileID: 2100000, guid: 545cc29ac51ca4034972677000331f1f, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/TimeBucket_03.mat.glb
+  - resource: {fileID: 2100000, guid: b170f9e0a5c0244b9bf68d8fa064ff8d, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/TimeBucket_13.mat.glb
+  - resource: {fileID: 2100000, guid: e48a116048dfc45ad843c02959c49167, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/TimeBucket_06.mat.glb
+  - resource: {fileID: 2100000, guid: faf92d8fded1c483ab5a68cc0dc17a95, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/JellyShell_0.mat.glb
+  - resource: {fileID: 2100000, guid: 9c646d3e8648e47e6ba37259a4559630, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/PropEditable.mat.glb
+  - resource: {fileID: 2100000, guid: b0089ac95fd5b4578bf5ee1675abe291, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/PortalCyan.mat.glb
+  - resource: {fileID: 2100000, guid: e90bb6e6eee894a399bb36372bf9f733, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/StageBase.mat.glb
+  - resource: {fileID: 2100000, guid: 6feff155b287f4bc29e89d1011dcef4b, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/FailCoral.mat.glb
+  - resource: {fileID: 2100000, guid: d1add4c4aaf8d49d9a8e133b7707bc5f, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/SolvedFlashWhite.mat.glb
+  - resource: {fileID: 2100000, guid: 04bc5c4726ef4457e847a95c0ec58802, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/TimeBucket_00.mat.glb
+  - resource: {fileID: 2100000, guid: 8741424a6ed184f61a26f70caeba31c2, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/CodexAtlas.mat.glb
+  - resource: {fileID: 2100000, guid: d943569ae6faf46d88221a6d410807c1, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/TimeBucket_15.mat.glb
+  - resource: {fileID: 2100000, guid: 6ae95b046f99a4a05aa81d8aa97c1889, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/TimeBucket_01.mat.glb
+  - resource: {fileID: 2100000, guid: 29a078e6f15e24dcf84eb8f5b9e565a0, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/SwitchActiveGold.mat.glb
+  - resource: {fileID: 2100000, guid: 4ccb5713ae14e495eaf0fe549c28bfcd, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/NowSlicePlane.mat.glb
+  - resource: {fileID: 2100000, guid: c60033fb90d2b46d393d4e5e1ef63859, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/BellGold.mat.glb
+  - resource: {fileID: 2100000, guid: b7479eca6bcd2488a96793ee638cc9b9, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/ParadoxMagenta.mat.glb
+  ShaderGraphLookUps: []
+  ShaderGraphResourcePaths: []
+  DefaultSpatialCameraConfiguration: {fileID: 11400000, guid: 7bf278742d7ab4f58aa7195695c41f38, type: 2}
