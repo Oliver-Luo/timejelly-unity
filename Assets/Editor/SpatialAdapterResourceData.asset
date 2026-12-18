@@ -26,12 +26,12 @@ MonoBehaviour:
     path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/TimeBucket_08.mat.glb
   - resource: {fileID: 2100000, guid: 1e55dcaecfc484ef882565c5db3e0f39, type: 2}
     path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/TimeBucket_10.mat.glb
-  - resource: {fileID: 2100000, guid: 17017b5705c7b49fb9aca3e4e2c480b6, type: 2}
-    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/PropWalnut.mat.glb
-  - resource: {fileID: 2100000, guid: 430d5462531ef444c89ff8a513fab956, type: 2}
-    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/ContactShadow.mat.glb
   - resource: {fileID: 2100000, guid: 43fee2c10b6df41569f380efedcb6d92, type: 2}
     path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/TimeBucket_09.mat.glb
+  - resource: {fileID: 2100000, guid: 430d5462531ef444c89ff8a513fab956, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/ContactShadow.mat.glb
+  - resource: {fileID: 2100000, guid: 17017b5705c7b49fb9aca3e4e2c480b6, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/PropWalnut.mat.glb
   - resource: {fileID: 2100000, guid: 7962061724db4475eac24244a3557e68, type: 2}
     path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/SolvedMint.mat.glb
   - resource: {fileID: 2100000, guid: bf9b5081b8eaa4491b84863f2ac16f6f, type: 2}
@@ -90,6 +90,8 @@ MonoBehaviour:
     path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/SwitchActiveGold.mat.glb
   - resource: {fileID: 2100000, guid: 4ccb5713ae14e495eaf0fe549c28bfcd, type: 2}
     path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/NowSlicePlane.mat.glb
+  - resource: {fileID: 2100000, guid: e9dcff7ce432c42c985fbdadd580b910, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/BellStand.mat.glb
   - resource: {fileID: 2100000, guid: c60033fb90d2b46d393d4e5e1ef63859, type: 2}
     path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/BellGold.mat.glb
   - resource: {fileID: 2100000, guid: b7479eca6bcd2488a96793ee638cc9b9, type: 2}

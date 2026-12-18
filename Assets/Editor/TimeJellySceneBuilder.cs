@@ -201,6 +201,7 @@ namespace TimeJelly.Editor
             LoadPbrTextureSet("P3_OiledWalnut", out Texture2D texWalnutBase, out Texture2D texWalnutNorm, out Texture2D texWalnutMS);
             LoadPbrTextureSet("P3_CarraraPorcelain", out Texture2D texCarraraBase, out Texture2D texCarraraNorm, out Texture2D texCarraraMS);
             LoadPbrTextureSet("P3_TempleBell", out Texture2D texBellBase, out Texture2D texBellNorm, out Texture2D texBellMS);
+            LoadPbrTextureSet("P3_BellStand", out Texture2D texBellStandBase, out Texture2D texBellStandNorm, out Texture2D texBellStandMS);
 
             // 1. Generate textures, 2-segment chamfered AO meshes, chapter atlases, and <= 40 shared materials
             Texture2D fresnelTex = BuildOrLoadFresnelTexture();
@@ -251,6 +252,7 @@ namespace TimeJelly.Editor
             Material matSwitchActiveGold = BuildOpaqueUnlitMaterial("SwitchActiveGold", HexColor("#FDE047")); // 37
             Material matPropWalnut = BuildLitPbrMaterial("PropWalnut", HexColor("#F7EDE2"), texWalnutBase, texWalnutNorm, 0.85f, texWalnutMS, 0.0f, 1.0f, new Color(0.030f, 0.020f, 0.012f, 1f)); // 38 (Luxury Japanese Oiled Walnut Wood: Ch2 stage, bridges, ramps, curbs, bell stands)
             Material matChapterObsidianGold = BuildLitPbrMaterial("ChapterObsidianGold", HexColor("#E6C892"), texSlateBase, texSlateNorm, 0.85f, texSlateMS, 1.0f, 1.0f, new Color(0.036f, 0.026f, 0.012f, 1f)); // 39 (Ch4 Obsidian-Gold Terrazzo Floor)
+            Material matBellStand = BuildLitPbrMaterial("BellStand", HexColor("#F5EDE4"), texBellStandBase, texBellStandNorm, 0.85f, texBellStandMS, 1.0f, 1.0f, new Color(0.032f, 0.024f, 0.016f, 1f)); // 40 (Sculpted Walnut & Brass Temple Bell Stand Frame)
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -480,7 +482,7 @@ namespace TimeJelly.Editor
 
             // Sculpted 3D Swinging Golden Bell in Now Stage (Japanese Oiled Walnut temple arch + Brushed Brass bell!)
             stageCtrl.nowBellVisual = CreateSculptedBellAssembly(
-                "NowGoalBell", nowStageGo.transform, cubeMesh, sphereMesh, bellDomeMesh, bellStandFrameMesh, matPropWalnut, matBellGold);
+                "NowGoalBell", nowStageGo.transform, cubeMesh, sphereMesh, bellDomeMesh, bellStandFrameMesh, matBellStand, matBellGold);
 
             // Pooled Now Stage Props (24 Box + 4 Sphere + 2 Cylinder = 30 slots — all 2-segment chamfered AO!)
             var nowPropsRoot = new GameObject("NowPropsPool");
@@ -688,7 +690,7 @@ namespace TimeJelly.Editor
 
             // Real sculpted 3D swinging Golden Bell inside Ending Box (Japanese Oiled Walnut arch + Brushed Brass bell!)
             stageCtrl.endingBellVisual = CreateSculptedBellAssembly(
-                "EndingGoalBell", endingRoot.transform, cubeMesh, sphereMesh, bellDomeMesh, bellStandFrameMesh, matPropWalnut, matBellGold);
+                "EndingGoalBell", endingRoot.transform, cubeMesh, sphereMesh, bellDomeMesh, bellStandFrameMesh, matBellStand, matBellGold);
 
             // 30 pooled miniature props in Ending Box
             var endPropsRoot = new GameObject("EndingMiniPropsPool");
@@ -1016,18 +1018,23 @@ namespace TimeJelly.Editor
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
 
-            // Combined obsidian arch stand sitting cleanly on the floor (4 cubes -> 1 MeshRenderer, height ~0.115m)
+            // Sculpted walnut & brass temple arch stand (origin-symmetric normalized height=1.0 -> scaled 128mm tall, 102.5mm base Z span, 62.7mm inner arch clearance for 51.9mm bell mouth)
+            bool isSculptedStand = bellStandFrameMesh != null && bellStandFrameMesh.vertexCount >= 5000;
+            Vector3 standPos = isSculptedStand ? new Vector3(0f, 0.064f, 0f) : Vector3.zero;
+            Vector3 standScale = isSculptedStand ? new Vector3(0.158f, 0.128f, 0.104f) : Vector3.one;
             CreateMeshChild("BellStandFrame", root.transform, bellStandFrameMesh, frameMat,
-                Vector3.zero, Quaternion.identity, Vector3.one);
+                standPos, Quaternion.identity, standScale);
 
             // Pendulum pivot mounted at crossbar (swings around Z when struck along +X!)
             var pivot = new GameObject("BellPendulumPivot");
             pivot.transform.SetParent(root.transform, false);
             pivot.transform.localPosition = new Vector3(0f, 0.110f, 0f);
 
-            // Compact brass hanging shackle joining crossbar bottom (0.000..+0.001) into sculpted lotus crown arch (-0.006..-0.012)
+            // Compact brass hanging shackle joining lotus crown apex into bottom rim of sculpted brass ring without plugging the hollow ring
             CreateMeshChild("BellHanger", pivot.transform, cubeMesh, bellGoldMat,
-                new Vector3(0f, -0.0055f, 0f), Quaternion.identity, new Vector3(0.0045f, 0.013f, 0.0045f));
+                isSculptedStand ? new Vector3(0f, -0.00825f, 0f) : new Vector3(0f, -0.0055f, 0f),
+                Quaternion.identity,
+                isSculptedStand ? new Vector3(0.0025f, 0.0075f, 0.0025f) : new Vector3(0.0045f, 0.013f, 0.0045f));
 
             // Sculpted Antique Bronze-Gold Temple Bell (uniform 70mm height, 51.9mm flared mouth, 2mm clear of posts, 26mm clear of stand base!)
             GameObject domeGo = CreateMeshChild("BellDome", pivot.transform, bellDomeMesh, bellGoldMat,
@@ -1273,8 +1280,8 @@ namespace TimeJelly.Editor
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.oliverluo.timejelly");
             PlayerSettings.companyName = "OliverLuo";
             PlayerSettings.productName = "TimeJelly";
-            PlayerSettings.bundleVersion = "5.0.0";
-            PlayerSettings.Android.bundleVersionCode = 5;
+            PlayerSettings.bundleVersion = "6.0.0";
+            PlayerSettings.Android.bundleVersionCode = 6;
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel29;

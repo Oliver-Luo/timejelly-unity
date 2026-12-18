@@ -979,9 +979,9 @@ namespace TimeJelly.Editor
                 if (roadshowLabel != "自动路演")
                     failures.Add($"Expected BtnRoadshow label '自动路演', got '{roadshowLabel}'.");
             }
-            if (PlayerSettings.bundleVersion != "5.0.0" || PlayerSettings.Android.bundleVersionCode != 5)
+            if (PlayerSettings.bundleVersion != "6.0.0" || PlayerSettings.Android.bundleVersionCode != 6)
             {
-                failures.Add($"Expected PlayerSettings version 5.0.0/5, got {PlayerSettings.bundleVersion}/{PlayerSettings.Android.bundleVersionCode}.");
+                failures.Add($"Expected PlayerSettings version 6.0.0/6, got {PlayerSettings.bundleVersion}/{PlayerSettings.Android.bundleVersionCode}.");
             }
         }
 

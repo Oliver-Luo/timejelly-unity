@@ -626,6 +626,138 @@ namespace TimeJelly.Editor
         }
 
         /// <summary>
+        /// CLI entry point to convert a glTF 2.0 binary (.glb) sculpted empty bell stand frame into Assets/TimeJelly/Generated/Meshes/BellStandFrame.asset.
+        /// Pass -bellStandGlb /abs/path/to/bell_stand.glb on the Unity command line.
+        /// </summary>
+        public static void ImportSculptedBellStandFromCli()
+        {
+            string glbPath = null;
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; ++i)
+            {
+                if (string.Equals(args[i], "-bellStandGlb", StringComparison.OrdinalIgnoreCase))
+                {
+                    glbPath = args[i + 1];
+                    break;
+                }
+            }
+            if (string.IsNullOrEmpty(glbPath) || !File.Exists(glbPath))
+                throw new FileNotFoundException($"[TimeJellyProceduralAssets] Missing -bellStandGlb source GLB file: '{glbPath}'");
+
+            const string meshesDir = "Assets/TimeJelly/Generated/Meshes";
+            Directory.CreateDirectory(meshesDir);
+            Mesh imported = ImportSculptedBellStandFromGlb(glbPath, meshesDir);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            Debug.Log($"[TimeJellyProceduralAssets] Imported sculpted BellStandFrame cleanly: verts={imported.vertexCount}, tris={imported.triangles.Length / 3}, bounds={imported.bounds.min:F5}..{imported.bounds.max:F5}");
+        }
+
+        public static Mesh ImportSculptedBellStandFromGlb(string glbPath, string meshesDir)
+        {
+            byte[] data = File.ReadAllBytes(glbPath);
+            if (data.Length < 20 || Encoding.ASCII.GetString(data, 0, 4) != "glTF")
+                throw new InvalidDataException($"Invalid GLB header in {glbPath}");
+
+            string jsonText = null;
+            byte[] binChunk = null;
+            int offset = 12;
+            while (offset + 8 <= data.Length)
+            {
+                int chunkLen = BitConverter.ToInt32(data, offset);
+                string chunkType = Encoding.ASCII.GetString(data, offset + 4, 4);
+                int chunkStart = offset + 8;
+                if (chunkType == "JSON")
+                    jsonText = Encoding.UTF8.GetString(data, chunkStart, chunkLen);
+                else if (chunkType == "BIN\0")
+                {
+                    binChunk = new byte[chunkLen];
+                    Buffer.BlockCopy(data, chunkStart, binChunk, 0, chunkLen);
+                }
+                offset = chunkStart + chunkLen;
+            }
+            if (string.IsNullOrEmpty(jsonText) || binChunk == null)
+                throw new InvalidDataException($"Missing JSON or BIN chunk in {glbPath}");
+
+            JObject root = JObject.Parse(jsonText);
+            JToken prim = root["meshes"][0]["primitives"][0];
+            JToken attrs = prim["attributes"];
+            JArray accessors = (JArray)root["accessors"];
+            JArray bufferViews = (JArray)root["bufferViews"];
+
+            Vector3[] rawPos = ReadGlbVec3(accessors[attrs["POSITION"].Value<int>()], bufferViews, binChunk);
+            Vector3[] rawNorm = ReadGlbVec3(accessors[attrs["NORMAL"].Value<int>()], bufferViews, binChunk);
+            Vector2[] rawUv = ReadGlbVec2(accessors[attrs["TEXCOORD_0"].Value<int>()], bufferViews, binChunk);
+            int[] rawIndices = ReadGlbIndices(accessors[prim["indices"].Value<int>()], bufferViews, binChunk);
+
+            int vCount = rawPos.Length;
+            var verts = new Vector3[vCount];
+            var norms = new Vector3[vCount];
+            var uvs = new Vector2[vCount];
+            Vector3 minV = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+            Vector3 maxV = new Vector3(float.MinValue, float.MinValue, float.MinValue);
+
+            // Standard det=-1 RH->LH X-mirror preserving wide arch span along Z and pendulum swing clearance along X
+            for (int i = 0; i < vCount; ++i)
+            {
+                Vector3 p = new Vector3(-rawPos[i].x, rawPos[i].y, rawPos[i].z);
+                verts[i] = p;
+                if (p.x < minV.x) minV.x = p.x;
+                if (p.y < minV.y) minV.y = p.y;
+                if (p.z < minV.z) minV.z = p.z;
+                if (p.x > maxV.x) maxV.x = p.x;
+                if (p.y > maxV.y) maxV.y = p.y;
+                if (p.z > maxV.z) maxV.z = p.z;
+
+                Vector3 n = new Vector3(-rawNorm[i].x, rawNorm[i].y, rawNorm[i].z);
+                norms[i] = n.sqrMagnitude > 1e-10f ? n.normalized : Vector3.up;
+                uvs[i] = new Vector2(rawUv[i].x, 1.0f - rawUv[i].y);
+            }
+
+            Vector3 center = (minV + maxV) * 0.5f;
+            float invScale = 1.0f / Mathf.Max(1e-5f, maxV.y - minV.y);
+            for (int i = 0; i < vCount; ++i)
+                verts[i] = (verts[i] - center) * invScale;
+
+            int iCount = rawIndices.Length;
+            var tris = new int[iCount];
+            int outwardCount = 0;
+            int triCount = iCount / 3;
+            for (int t = 0; t < triCount; ++t)
+            {
+                int a = rawIndices[t * 3 + 2];
+                int b = rawIndices[t * 3 + 1];
+                int c = rawIndices[t * 3 + 0];
+                tris[t * 3 + 0] = a;
+                tris[t * 3 + 1] = b;
+                tris[t * 3 + 2] = c;
+                if (Vector3.Dot(Vector3.Cross(verts[b] - verts[a], verts[c] - verts[a]), norms[a] + norms[b] + norms[c]) >= 0f)
+                    outwardCount++;
+            }
+            float outwardRatio = triCount > 0 ? (float)outwardCount / triCount : 0f;
+            if (outwardRatio < 0.90f)
+                throw new Exception($"[TimeJellyProceduralAssets] Imported BellStandFrame winding check failed: outwardRatio={outwardRatio:P1}");
+
+            var mesh = new Mesh
+            {
+                name = "BellStandFrame",
+                indexFormat = vCount > 65535 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16
+            };
+            mesh.SetVertices(verts);
+            mesh.SetNormals(norms);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateTangents();
+            mesh.RecalculateBounds();
+
+            Bounds bounds = mesh.bounds;
+            if (Mathf.Abs(bounds.min.z + bounds.max.z) >= 1e-4f)
+                throw new Exception($"[TimeJellyProceduralAssets] Imported BellStandFrame Z AABB not symmetric: [{bounds.min.z:F6}, {bounds.max.z:F6}]");
+
+            Debug.Log($"[TimeJellyProceduralAssets] GLB->Unity BellStandFrame verified: verts={vCount}, tris={triCount}, outward={outwardRatio:P2}, bounds={bounds.min:F5}..{bounds.max:F5}");
+            return SaveOrReplaceMeshAsset($"{meshesDir}/BellStandFrame.asset", mesh);
+        }
+
+        /// <summary>
         /// Parses a single-mesh glTF 2.0 .glb into a Unity left-handed Mesh asset with:
         /// - +90 deg Y rotation (lotus crown arch facing player -Z & aligned with Z crossbar/pendulum swing) + RH->LH Z-inversion
         /// - Flipped triangle winding (matching UnityGLTF FlipFaces inverse) & verified outward normals
@@ -1313,6 +1445,16 @@ namespace TimeJelly.Editor
         public static Mesh BuildOrLoadBellStandFrameMesh(string meshesDir)
         {
             string path = $"{meshesDir}/BellStandFrame.asset";
+            Mesh existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (existing != null && existing.vertexCount >= 5000 && existing.triangles.Length >= 24000)
+            {
+                Bounds b = existing.bounds;
+                if (Mathf.Abs(b.min.z + b.max.z) < 0.0005f)
+                {
+                    Debug.Log($"[TimeJellyProceduralAssets] Using sculpted hero BellStandFrame mesh ({existing.vertexCount} verts, {existing.triangles.Length / 3} tris, bounds={b.min:F4}..{b.max:F4}).");
+                    return existing;
+                }
+            }
             var verts = new List<Vector3>();
             var norms = new List<Vector3>();
             var uvs = new List<Vector2>();
