@@ -382,9 +382,9 @@ namespace TimeJelly.Editor
         public static Mesh BuildOrLoadChamferedBoxMesh(string meshesDir)
         {
             string path = $"{meshesDir}/ChamferedPropBox.asset";
-            // 5-stop 1D profile per axis gives exact flat center + 2-segment chamfered edges at both ends!
-            float[] stops = { -0.500f, -0.455f, -0.395f, 0.395f, 0.455f, 0.500f };
-            float bevel = 0.095f;
+            // 7-stop symmetric 1D profile per axis: crisp machined 2-segment outer chamfer + subtle recessed inner architectural panel!
+            float[] stops = { -0.500f, -0.468f, -0.420f, -0.365f, 0.365f, 0.420f, 0.468f, 0.500f };
+            float bevel = 0.088f;
             float inner = 0.5f - bevel;
 
             var verts = new List<Vector3>();
@@ -397,7 +397,7 @@ namespace TimeJelly.Editor
             Vector3[] faceTangents = { Vector3.right, Vector3.left, Vector3.back, Vector3.forward, Vector3.right, Vector3.right };
             Vector3[] faceBitangents = { Vector3.up, Vector3.up, Vector3.up, Vector3.up, Vector3.back, Vector3.forward };
 
-            int res = stops.Length - 1; // 5 intervals = flat center + 2 chamfer segments on every edge!
+            int res = stops.Length - 1;
             for (int f = 0; f < 6; ++f)
             {
                 int baseVert = verts.Count;
@@ -421,11 +421,27 @@ namespace TimeJelly.Editor
                         Vector3 normal = diff.sqrMagnitude > 1e-6f ? diff.normalized : n;
                         Vector3 pos = clamped + normal * bevel;
 
-                        // Analytical baked AO: darker underside/crevices, crisp bright upper chamfer highlights
+                        // Subtle architectural panel inset groove on flat inner zone (strictly keeps [-0.5..+0.5] exact symmetric AABB!)
+                        float innerDist = Mathf.Max(Mathf.Abs(su), Mathf.Abs(sv));
+                        bool isPanelCenter = innerDist <= 0.370f;
+                        bool isPanelRim = !isPanelCenter && innerDist <= 0.425f;
+                        if (isPanelCenter)
+                        {
+                            pos -= n * 0.0055f;
+                        }
+                        else if (isPanelRim && diff.sqrMagnitude <= 1e-6f)
+                        {
+                            Vector3 rimSlope = (t * Mathf.Sign(su) * (Mathf.Abs(su) >= Mathf.Abs(sv) ? 1f : 0f)
+                                              + b * Mathf.Sign(sv) * (Mathf.Abs(sv) > Mathf.Abs(su) ? 1f : 0f));
+                            normal = (n - rimSlope * 0.14f).normalized;
+                        }
+
+                        // Analytical studio baked AO: grounded underside + delicate panel seam crevice + bright upper bevel catchlight
                         float y01 = Mathf.Clamp01(pos.y + 0.5f);
                         float edgeFactor = Mathf.Clamp01(diff.magnitude / bevel);
-                        float ao = Mathf.Lerp(0.58f, 1.00f, Mathf.SmoothStep(0f, 0.92f, y01));
-                        ao = Mathf.Clamp01(ao + edgeFactor * 0.08f * Mathf.Clamp01(normal.y + 0.4f));
+                        float ao = Mathf.Lerp(0.52f, 1.00f, Mathf.SmoothStep(0f, 0.92f, y01));
+                        if (isPanelRim) ao *= 0.94f;
+                        ao = Mathf.Clamp01(ao + edgeFactor * 0.10f * Mathf.Clamp01(normal.y + 0.45f));
 
                         verts.Add(pos);
                         norms.Add(normal);
@@ -475,22 +491,24 @@ namespace TimeJelly.Editor
         }
 
         /// <summary>
-        /// 20-sided unit cylinder with 2-segment beveled top & bottom chamfers + baked underside AO.
+        /// 28-sided lathe-turned unit cylinder with crisp collar bevels + baked underside AO.
         /// </summary>
         public static Mesh BuildOrLoadChamferedCylinderMesh(string meshesDir)
         {
             string path = $"{meshesDir}/ChamferedCylinder.asset";
-            const int sides = 20;
-            // Profile (y, radius): bottom cap -> 2-segment bottom chamfer -> shaft -> 2-segment top chamfer -> top cap
+            const int sides = 28;
+            // Profile (y, radius): bottom cap -> turned foot bevel -> waist collar -> shaft -> top crown collar -> top cap
             Vector2[] profile =
             {
                 new Vector2(-0.500f, 0.001f),
-                new Vector2(-0.500f, 0.420f),
-                new Vector2(-0.478f, 0.472f),
-                new Vector2(-0.432f, 0.500f),
-                new Vector2( 0.432f, 0.500f),
-                new Vector2( 0.478f, 0.472f),
-                new Vector2( 0.500f, 0.420f),
+                new Vector2(-0.500f, 0.425f),
+                new Vector2(-0.480f, 0.476f),
+                new Vector2(-0.435f, 0.500f),
+                new Vector2(-0.390f, 0.486f),
+                new Vector2( 0.390f, 0.486f),
+                new Vector2( 0.435f, 0.500f),
+                new Vector2( 0.480f, 0.476f),
+                new Vector2( 0.500f, 0.425f),
                 new Vector2( 0.500f, 0.001f)
             };
 
@@ -498,13 +516,13 @@ namespace TimeJelly.Editor
         }
 
         /// <summary>
-        /// Smooth 24x16 geodesic-style sphere with subtle studio baked AO for luminous marbles & orbs.
+        /// Smooth 32x20 ceramic/glass marble sphere with subtle studio baked AO for luminous marbles & orbs.
         /// </summary>
         public static Mesh BuildOrLoadChamferedSphereMesh(string meshesDir)
         {
             string path = $"{meshesDir}/ChamferedSphere.asset";
-            const int lonSegs = 24;
-            const int latSegs = 14;
+            const int lonSegs = 32;
+            const int latSegs = 20;
             const float radius = 0.5f;
 
             var verts = new List<Vector3>();
@@ -1110,9 +1128,69 @@ namespace TimeJelly.Editor
         /// Local bounds: width ~0.25m (x in [-0.125, +0.125]), height ~0.52m (y in [-0.26, +0.26]), depth ~0.18m.
         /// UV0 maps (rim highlight, vertical ethereal gradient + golden-cyan raised palm glow) into PastSelfFresnel.png!
         /// </summary>
+        private static Mesh LoadLme1BinaryMesh(string filePath, string meshName)
+        {
+            byte[] bytes = File.ReadAllBytes(filePath);
+            using (var ms = new MemoryStream(bytes))
+            using (var br = new BinaryReader(ms))
+            {
+                if (bytes.Length < 16) return null;
+                byte[] magic = br.ReadBytes(4);
+                if (magic[0] != (byte)'L' || magic[1] != (byte)'M' || magic[2] != (byte)'E' || magic[3] != (byte)'1')
+                    return null;
+                int vCount = (int)br.ReadUInt32();
+                int iCount = (int)br.ReadUInt32();
+                uint _flags = br.ReadUInt32();
+                if (vCount <= 0 || iCount <= 0) return null;
+
+                var verts = new Vector3[vCount];
+                for (int i = 0; i < vCount; ++i)
+                    verts[i] = new Vector3(br.ReadSingle(), br.ReadSingle(), br.ReadSingle());
+                var norms = new Vector3[vCount];
+                for (int i = 0; i < vCount; ++i)
+                    norms[i] = new Vector3(br.ReadSingle(), br.ReadSingle(), br.ReadSingle());
+                var uvs = new Vector2[vCount];
+                for (int i = 0; i < vCount; ++i)
+                    uvs[i] = new Vector2(br.ReadSingle(), br.ReadSingle());
+                var tris = new int[iCount];
+                for (int i = 0; i < iCount; ++i)
+                    tris[i] = (int)br.ReadUInt32();
+                var colors = new Color[vCount];
+                for (int i = 0; i < vCount; ++i)
+                    colors[i] = Color.white;
+
+                var mesh = new Mesh { name = meshName };
+                if (vCount > 65535)
+                    mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+                mesh.SetVertices(verts);
+                mesh.SetNormals(norms);
+                mesh.SetUVs(0, uvs);
+                mesh.SetColors(colors);
+                mesh.SetTriangles(tris, 0);
+                mesh.RecalculateTangents();
+                mesh.RecalculateBounds();
+                return mesh;
+            }
+        }
+
         public static Mesh BuildOrLoadPastSelfSilhouetteMesh(string meshesDir)
         {
             string path = $"{meshesDir}/PastSelfSilhouette.asset";
+            string lmeshPath = $"{meshesDir}/PastSelfSilhouette.lmesh";
+            if (File.Exists(lmeshPath))
+            {
+                Mesh sculpted = LoadLme1BinaryMesh(lmeshPath, "PastSelfSilhouette");
+                if (sculpted != null)
+                {
+                    Bounds sb = sculpted.bounds;
+                    if (Mathf.Abs(sb.min.z + sb.max.z) < 0.002f && sculpted.vertexCount > 1000)
+                    {
+                        Debug.Log($"[TimeJellyProceduralAssets] Loaded sculpted PastSelfSilhouette.lmesh: verts={sculpted.vertexCount}, tris={sculpted.triangles.Length / 3}, min={sb.min:F4}, max={sb.max:F4}");
+                        return SaveOrReplaceMeshAsset(path, sculpted);
+                    }
+                    UnityEngine.Object.DestroyImmediate(sculpted);
+                }
+            }
 
             var verts = new List<Vector3>();
             var norms = new List<Vector3>();

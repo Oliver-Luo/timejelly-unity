@@ -574,7 +574,7 @@ namespace TimeJelly.Editor
             stageCtrl.railBarTr = railBar.transform;
 
             GameObject railGlow = CreateMeshChild("RailGlowLine", railRoot.transform, cubeMesh, matJellyEdgeRib,
-                new Vector3(0f, 0.007f, 0f), Quaternion.identity, new Vector3(SimConstants.TimeRailLength, 0.003f, 0.006f));
+                new Vector3(0f, 0.0085f, -0.011f), Quaternion.identity, new Vector3(SimConstants.TimeRailLength, 0.004f, 0.008f));
             stageCtrl.railGlowLineTr = railGlow.transform;
 
             // 5 Major Tick Marks + Crisp Numeral Labels: 0s · 2s · 4s · 6s · 8s
@@ -1143,7 +1143,7 @@ namespace TimeJelly.Editor
             inter.kind = kind;
             padRenderer = pad.GetComponent<MeshRenderer>();
 
-            CreateNativeTextLabel($"{name}_Label", root.transform, new Vector3(0f, 0.078f, -0.006f),
+            CreateNativeTextLabel($"{name}_Label", root.transform, new Vector3(0f, -0.070f, -0.086f),
                 label, 24, new Vector2(0.22f, 0.050f),
                 new Color(1.00f, 0.99f, 0.98f, 1f), new Color(0.05f, 0.07f, 0.11f, 0.94f));
 

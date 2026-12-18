@@ -1993,7 +1993,7 @@ namespace TimeJelly.Visual
             if (railBarTr != null)
                 railBarTr.localScale = new Vector3(fullLen, 0.012f, 0.024f);
             if (railGlowLineTr != null)
-                railGlowLineTr.localScale = new Vector3(fullLen, 0.003f, 0.007f);
+                railGlowLineTr.localScale = new Vector3(fullLen, 0.004f, 0.008f);
 
             if (railTickMarks != null)
             {
@@ -2020,10 +2020,10 @@ namespace TimeJelly.Visual
             }
             if (controlsRoot != null && !_freezePanelDetached)
             {
-                // On L24, sit cleanly to the left of Past-Self Silhouette (-0.49m) with >= 4.8cm gap AND 8.7 deg inside 90-deg FOV!
-                float ctrlX = finaleGhost ? -0.76f : (roomScale ? -0.66f : SimConstants.ControlsPanelCenter.x);
-                float ctrlY = roomScale ? 1.32f : SimConstants.ControlsPanelCenter.y;
-                float ctrlZ = finaleGhost ? 1.16f : (roomScale ? 1.06f : SimConstants.ControlsPanelCenter.z);
+                // On L24, sit cleanly to the left & slightly lower than Past-Self Silhouette (-0.49m) with >= 4.5 deg angular air gap!
+                float ctrlX = finaleGhost ? -0.86f : (roomScale ? -0.66f : SimConstants.ControlsPanelCenter.x);
+                float ctrlY = finaleGhost ? 1.24f : (roomScale ? 1.32f : SimConstants.ControlsPanelCenter.y);
+                float ctrlZ = finaleGhost ? 1.12f : (roomScale ? 1.06f : SimConstants.ControlsPanelCenter.z);
                 controlsRoot.position = new Vector3(ctrlX, ctrlY, ctrlZ);
             }
 

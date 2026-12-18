@@ -88,10 +88,10 @@ MonoBehaviour:
     path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/TimeBucket_01.mat.glb
   - resource: {fileID: 2100000, guid: 29a078e6f15e24dcf84eb8f5b9e565a0, type: 2}
     path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/SwitchActiveGold.mat.glb
-  - resource: {fileID: 2100000, guid: 4ccb5713ae14e495eaf0fe549c28bfcd, type: 2}
-    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/NowSlicePlane.mat.glb
   - resource: {fileID: 2100000, guid: e9dcff7ce432c42c985fbdadd580b910, type: 2}
     path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/BellStand.mat.glb
+  - resource: {fileID: 2100000, guid: 4ccb5713ae14e495eaf0fe549c28bfcd, type: 2}
+    path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/NowSlicePlane.mat.glb
   - resource: {fileID: 2100000, guid: c60033fb90d2b46d393d4e5e1ef63859, type: 2}
     path: SpatialAdapterExport/Assets/TimeJelly/Generated/Materials/BellGold.mat.glb
   - resource: {fileID: 2100000, guid: b7479eca6bcd2488a96793ee638cc9b9, type: 2}
